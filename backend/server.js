@@ -21,6 +21,7 @@ app.use(
     origin: [
       'http://localhost:3333',
       'http://localhost:5173',
+      'https://inframecuts.sanity.studio',
     ],
   })
 )
