@@ -4,13 +4,18 @@ require('dotenv').config()
 const express = require('express')
 const cors = require('cors')
 const multer = require('multer')
+const helmet = require('helmet')
+const rateLimit = require('express-rate-limit')
 
-const cloudinary = require('./config/cloudinary')
 const videoRoutes = require('./routes/videoRoutes')
+const authRoutes = require('./routes/authRoutes')
 
 const app = express()
-const authRoutes = require('./routes/authRoutes')
-// Middleware
+
+// Security headers
+app.use(helmet())
+
+// CORS configuration
 app.use(
   cors({
     origin: [
@@ -20,7 +25,23 @@ app.use(
   })
 )
 
-app.use(express.json())
+// Parse JSON requests
+app.use(express.json({ limit: '10kb' }))
+
+// General API rate limiter
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many requests. Please try again later.',
+  },
+})
+
+// Apply rate limiting to API routes
+app.use('/api/', apiLimiter)
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -33,6 +54,8 @@ app.get('/api/health', (req, res) => {
 // Cloudinary connection test
 app.get('/api/cloudinary-test', async (req, res) => {
   try {
+    const { v2: cloudinary } = require('cloudinary')
+
     const result = await cloudinary.api.ping()
 
     res.status(200).json({
@@ -49,6 +72,9 @@ app.get('/api/cloudinary-test', async (req, res) => {
     })
   }
 })
+
+// Authentication routes
+app.use('/api/auth', authRoutes)
 
 // Video upload routes
 app.use('/api/videos', videoRoutes)
@@ -72,8 +98,7 @@ app.use((error, req, res, next) => {
   }
 
   if (
-    error.message ===
-    'Only MP4, MOV and WebM videos are allowed'
+    error.message.startsWith('Unsupported video format')
   ) {
     return res.status(400).json({
       success: false,
@@ -86,8 +111,6 @@ app.use((error, req, res, next) => {
     message: 'Something went wrong',
   })
 })
-
-app.use('/api/auth', authRoutes)
 
 // Start server
 const PORT = process.env.PORT || 5000
