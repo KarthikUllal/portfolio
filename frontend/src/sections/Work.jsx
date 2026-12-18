@@ -14,16 +14,33 @@ const filters = ['All', 'Video', 'Photography']
 const container = {
   hidden: {},
   visible: {
-    transition: { staggerChildren: 0.12 },
+    transition: {
+      staggerChildren: 0.12,
+    },
   },
 }
 
 const cardAnimation = {
-  hidden: { opacity: 0, y: 40 },
+  hidden: {
+    opacity: 0,
+    y: 30,
+  },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+    transition: {
+      duration: 0.65,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+  exit: {
+    opacity: 0,
+    y: 15,
+    scale: 0.98,
+    transition: {
+      duration: 0.25,
+      ease: 'easeOut',
+    },
   },
 }
 
@@ -72,7 +89,10 @@ export default function Work() {
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.7 }}
+          transition={{
+            duration: 0.7,
+            ease: [0.22, 1, 0.36, 1],
+          }}
           className="mb-14 flex flex-col justify-between gap-8 md:flex-row md:items-end"
         >
           <div>
@@ -99,6 +119,7 @@ export default function Work() {
             <button
               key={filter}
               onClick={() => setActiveFilter(filter)}
+              aria-pressed={activeFilter === filter}
               className={`rounded-full border px-6 py-2.5 text-sm transition-all duration-300 ${
                 activeFilter === filter
                   ? 'border-orange-500 bg-orange-500 text-black'
@@ -131,7 +152,10 @@ export default function Work() {
             <AnimatePresence mode="popLayout">
               {filteredProjects.map((project) => {
                 const imageUrl = project.thumbnail
-                  ? imageBuilder.image(project.thumbnail).width(1400).url()
+                  ? imageBuilder
+                      .image(project.thumbnail)
+                      .width(1400)
+                      .url()
                   : null
 
                 return (
@@ -141,7 +165,7 @@ export default function Work() {
                     variants={cardAnimation}
                     initial="hidden"
                     animate="visible"
-                    exit={{ opacity: 0, scale: 0.95 }}
+                    exit="exit"
                     onClick={() => openProject(project)}
                     className={`group relative cursor-pointer overflow-hidden bg-[#151515] ${
                       project.featured ? 'md:col-span-2' : ''
@@ -153,7 +177,8 @@ export default function Work() {
                           src={imageUrl}
                           alt={project.title}
                           loading="lazy"
-                          className="block h-auto w-full object-contain transition-transform duration-700 group-hover:scale-[1.02]"
+                          decoding="async"
+                          className="block h-auto w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-reduce:transform-none motion-reduce:transition-none"
                         />
                       ) : (
                         <div className="flex aspect-video items-center justify-center text-white/40">
@@ -161,8 +186,10 @@ export default function Work() {
                         </div>
                       )}
 
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
+                      {/* Image overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent transition-opacity duration-500 group-hover:from-black/90" />
 
+                      {/* Project information */}
                       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-6 md:p-8">
                         <div className="min-w-0">
                           <p className="mb-3 text-xs uppercase tracking-[0.2em] text-orange-400">
@@ -174,7 +201,7 @@ export default function Work() {
                           </h3>
                         </div>
 
-                        <div className="ml-4 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/40 text-white transition-all duration-300 group-hover:border-orange-500 group-hover:bg-orange-500 group-hover:text-black">
+                        <div className="ml-4 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/40 text-white transition-all duration-300 ease-out group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:border-orange-500 group-hover:bg-orange-500 group-hover:text-black">
                           <ArrowUpRight size={20} />
                         </div>
                       </div>
@@ -191,6 +218,7 @@ export default function Work() {
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
+          transition={{ duration: 0.7 }}
           className="mt-12 text-center text-xs uppercase tracking-[0.2em] text-white/35"
         >
           More creative work coming soon

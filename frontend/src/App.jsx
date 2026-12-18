@@ -1,6 +1,6 @@
 
 import { Fragment, useEffect, useState } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import { getSiteSettings } from './services/sanityService'
 
 import Navbar from './components/Navbar'
@@ -53,6 +53,9 @@ function HomePage({ settings }) {
 function App() {
   const [settings, setSettings] = useState(null)
 
+  const location = useLocation()
+  const navigate = useNavigate()
+
   useEffect(() => {
     const fetchSettings = async () => {
       try {
@@ -65,6 +68,28 @@ function App() {
 
     fetchSettings()
   }, [])
+
+  // Scroll to the requested homepage section after navigation
+  useEffect(() => {
+    if (location.pathname !== '/' || !location.state?.scrollTo) {
+      return
+    }
+
+    const sectionId = location.state.scrollTo
+
+    const timeout = setTimeout(() => {
+      document.getElementById(sectionId)?.scrollIntoView({
+        behavior: 'smooth',
+      })
+
+      navigate('/', {
+        replace: true,
+        state: null,
+      })
+    }, 100)
+
+    return () => clearTimeout(timeout)
+  }, [location.pathname, location.state, navigate])
 
   return (
     <main className="min-h-screen bg-[#0a0a0a]">
