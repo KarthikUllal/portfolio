@@ -1,9 +1,19 @@
 
 import { motion } from 'framer-motion'
-import { ArrowUpRight, Mail, ExternalLink } from 'lucide-react'
+import {
+  ArrowUpRight,
+  Mail,
+  ExternalLink,
+  Phone,
+  MessageCircle,
+} from 'lucide-react'
 
 export default function Contact({ settings }) {
   const email = settings?.contactEmail || 'hello@example.com'
+  const phone = settings?.contactPhone || ''
+
+  const phoneLink = phone.replace(/[^\d+]/g, '')
+  const whatsappLink = phone.replace(/\D/g, '')
 
   const socialLinks = settings?.socialLinks || []
 
@@ -35,14 +45,65 @@ export default function Contact({ settings }) {
               "Have an idea, a project or just want to connect? Let's turn your vision into something memorable."}
           </p>
 
+          {/* Phone contact */}
+          {phone && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="mt-10 max-w-xl rounded-2xl border border-white/10 bg-white/[0.03] p-6 md:p-8"
+            >
+              <p className="mb-4 text-xs uppercase tracking-[0.2em] text-white/40">
+                Prefer a call?
+              </p>
+
+              <a
+                href={`tel:${phoneLink}`}
+                className="group inline-flex items-center gap-3 text-2xl font-semibold tracking-tight text-white transition-colors hover:text-orange-400 md:text-3xl"
+              >
+                <Phone className="text-orange-500" size={23} />
+                {phone}
+                <ArrowUpRight
+                  size={20}
+                  className="text-orange-500 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
+                />
+              </a>
+
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a
+                  href={`tel:${phoneLink}`}
+                  className="inline-flex items-center gap-2 rounded-full bg-orange-500 px-6 py-3 text-sm font-semibold text-black transition-colors hover:bg-orange-400"
+                >
+                  <Phone size={16} />
+                  Call Now
+                </a>
+
+                {whatsappLink && (
+                  <a
+                    href={`https://wa.me/${whatsappLink}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm font-medium text-white/70 transition-all hover:border-orange-500 hover:text-orange-400"
+                  >
+                    <MessageCircle size={16} />
+                    WhatsApp
+                    <ArrowUpRight size={15} />
+                  </a>
+                )}
+              </div>
+            </motion.div>
+          )}
+
+          {/* Email contact */}
           <motion.a
             href={`mailto:${email}`}
             whileHover={{ scale: 1.04 }}
             whileTap={{ scale: 0.97 }}
-            className="mt-10 inline-flex items-center gap-4 rounded-full bg-orange-500 px-8 py-5 font-semibold text-black transition-colors hover:bg-orange-400"
+            className="mt-6 inline-flex items-center gap-4 rounded-full bg-orange-500 px-8 py-5 font-semibold text-black transition-colors hover:bg-orange-400"
           >
             <Mail size={19} />
-            Let's Create Together
+            Send an Email
             <ArrowUpRight size={19} />
           </motion.a>
         </motion.div>

@@ -168,6 +168,14 @@ export const siteSettings = defineType({
     }),
 
     defineField({
+      name: 'contactPhone',
+      title: 'Contact Phone Number',
+      type: 'string',
+      group: 'contact',
+      description: 'Include country code. Example: +91 9876543210',
+    }),
+
+    defineField({
       name: 'socialLinks',
       title: 'Social Media Links',
       type: 'array',
